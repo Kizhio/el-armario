@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<!-- saved from url=(0049)file:///C:/Users/Kizhio/Downloads/el-armario.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#534AB7">
+<title>El Armario</title>
+<link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkVsIEFybWFyaW8iLAogICJzaG9ydF9uYW1lIjogIkFybWFyaW8iLAogICJzdGFydF91cmwiOiAiLiIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y4ZjdmNCIsCiAgInRoZW1lX2NvbG9yIjogIiM1MzRBQjciCn0=">
+<style>
+  :root {
+    --purple-50: #EEEDFE; --purple-500: #534AB7; --purple-700: #3C3489; --purple-900: #26215C;
+    --red-50: #FCEBEB; --red-500: #E24B4A; --red-700: #A32D2D;
+    --amber-50: #FAEEDA; --amber-700: #854F0B;
+    --amber-500: #EF9F27;
+    --bg: #f8f7f4; --card: #ffffff; --text: #1a1a1a; --text2: #6b6b6b; --text3: #9b9b9b;
+    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+    --surface: #f0efe9;
+    --radius: 12px; --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a; --card: #252525; --text: #ececec; --text2: #a0a0a0; --text3: #6b6b6b;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.18);
+      --surface: #2a2a2a;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 460px; margin: 0 auto; padding: 0 16px 100px; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  input { font-family: inherit; }
+  input:focus { outline: 2px solid var(--purple-500); outline-offset: -1px; }
+
+  /* Toast */
+  .toast {
+    text-align: center; padding: 10px 20px; margin-bottom: 8px;
+    background: var(--surface); border: 0.5px solid var(--border2);
+    border-radius: var(--radius); font-size: 14px; font-weight: 500;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Header */
+  .header { padding: 24px 0 16px; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .header h1 { font-size: 22px; font-weight: 600; }
+  .header .subtitle { font-size: 13px; color: var(--text2); margin-top: 3px; }
+  .low-badge {
+    background: var(--red-50); color: var(--red-700); font-size: 12px; font-weight: 600;
+    padding: 6px 12px; border-radius: var(--radius-sm); cursor: pointer;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 4px; background: var(--surface); border-radius: var(--radius-sm); padding: 3px;
+  }
+  .tab {
+    flex: 1; padding: 9px 0; font-size: 13px; font-weight: 600; border-radius: 6px;
+    transition: all 0.15s; color: var(--text2); text-align: center;
+  }
+  .tab.active { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+
+  /* Search */
+  .search-wrap { position: relative; margin: 14px 0 12px; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); }
+  .search-input {
+    width: 100%; padding: 10px 12px 10px 38px; font-size: 14px;
+    border: 0.5px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--card); color: var(--text);
+  }
+
+  /* Category pills */
+  .cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 14px; -webkit-overflow-scrolling: touch; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    display: flex; align-items: center; gap: 5px; padding: 7px 12px;
+    font-size: 13px; font-weight: 500; border: 0.5px solid var(--border);
+    border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+    background: var(--card); color: var(--text2); transition: all 0.15s;
+  }
+  .cat-pill.active { border-color: var(--purple-500); background: var(--purple-50); color: var(--purple-700); }
+  .cat-count {
+    font-size: 11px; border-radius: 10px; padding: 1px 6px; min-width: 18px; text-align: center;
+    background: var(--surface); color: var(--text3);
+  }
+  .cat-pill.active .cat-count { background: var(--purple-500); color: #fff; }
+
+  /* Product card */
+  .product {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: var(--card); border: 0.5px solid var(--border); border-radius: var(--radius);
+    cursor: pointer; transition: all 0.15s; margin-bottom: 8px;
+    border-left: 3px solid transparent;
+  }
+  .product.low { border-color: var(--amber-500); border-left-color: var(--amber-500); }
+  .product.empty { border-color: var(--red-500); border-left-color: var(--red-500); }
+  .product-icon {
+    width: 40px; height: 40px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    background: var(--surface);
+  }
+  .product.low .product-icon { background: var(--amber-50); }
+  .product.empty .product-icon { background: var(--red-50); }
+  .product-name { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .product-min { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  /* Qty controls */
+  .qty-controls { display: flex; align-items: center; gap: 2px; }
+  .qty-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: 0.5px solid var(--border2);
+    font-size: 20px; display: flex; align-items: center; justify-content: center;
+    background: var(--card); color: var(--text2); transition: all 0.1s;
+  }
+  .qty-btn:active { transform: scale(0.92); }
+  .qty-btn.plus { border-color: var(--purple-500); background: var(--purple-50); color: var(--purple-500); }
+  .qty-display { min-width: 48px; text-align: center; padding: 4px 6px; border-radius: var(--radius-sm); }
+  .qty-display.low { background: var(--amber-50); }
+  .qty-display.empty { background: var(--red-50); }
+  .qty-num { font-size: 17px; font-weight: 600; }
+  .qty-num.low { color: var(--amber-700); }
+  .qty-num.empty { color: var(--red-700); }
+  .qty-unit { font-size: 10px; color: var(--text3); display: block; margin-top: -2px; }
+
+  /* Add button */
+  .add-wrap { display: flex; justify-content: center; padding-top: 20px; }
+  .add-btn {
+    width: 54px; height: 54px; border-radius: 50%; background: var(--purple-500);
+    color: #fff; font-size: 28px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(83,74,183,0.35); transition: transform 0.1s;
+  }
+  .add-btn:active { transform: scale(0.92); }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 48px 16px; color: var(--text3); }
+  .empty-state .icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* Shopping list */
+  .shop-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-top: 8px; }
+  .shop-count { font-size: 14px; color: var(--text2); }
+  .share-btn {
+    display: flex; align-items: center; gap: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+    border: 0.5px solid var(--purple-500); border-radius: var(--radius-sm);
+    background: var(--purple-50); color: var(--purple-700);
+  }
+  .cat-label {
+    font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase;
+    letter-spacing: 0.05em; margin: 0 0 8px; padding: 0 4px;
+  }
+  .shop-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border-radius: var(--radius); border: 0.5px solid var(--border);
+    background: var(--card); cursor: pointer; margin-bottom: 6px; transition: all 0.15s;
+  }
+  .shop-item.done { opacity: 0.45; }
+  .check-circle {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border2);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s;
+  }
+  .check-circle.checked { border: none; background: var(--purple-500); }
+  .shop-name { font-size: 14px; font-weight: 500; flex: 1; }
+  .shop-name.done { text-decoration: line-through; }
+  .need-badge {
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 12px;
+    background: var(--red-50); color: var(--red-700);
+  }
+
+  /* Form */
+  .form-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-top: 24px; }
+  .form-header h2 { font-size: 18px; font-weight: 600; }
+  .close-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 0.5px solid var(--border);
+    background: var(--card); font-size: 16px; display: flex; align-items: center; justify-content: center;
+    color: var(--text2);
+  }
+  .field { margin-bottom: 16px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; display: block; }
+  .field input {
+    width: 100%; padding: 11px 12px; font-size: 14px;
+    border: 0.5px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--card); color: var(--text);
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .field-row input { text-align: center; }
+  .cat-options { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cat-opt {
+    padding: 7px 12px; font-size: 13px; border: 0.5px solid var(--border);
+    border-radius: 20px; color: var(--text2); background: var(--card);
+  }
+  .cat-opt.active { border-color: var(--purple-500); background: var(--purple-50); color: var(--purple-700); }
+  .save-btn {
+    width: 100%; padding: 14px; font-size: 15px; font-weight: 600;
+    border-radius: var(--radius-sm); background: var(--purple-500); color: #fff;
+  }
+  .save-btn:active { opacity: 0.9; }
+  .delete-btn {
+    width: 100%; padding: 12px; font-size: 14px; font-weight: 500;
+    color: var(--red-500); margin-top: 8px;
+  }
+  .delete-confirm { display: flex; gap: 8px; margin-top: 8px; }
+  .delete-confirm button { flex: 1; padding: 12px; font-size: 14px; font-weight: 500; border-radius: var(--radius-sm); }
+  .confirm-yes { background: var(--red-50); color: var(--red-700); }
+  .confirm-no { border: 0.5px solid var(--border); background: var(--card); color: var(--text2); }
+</style>
+</head>
+<body>
+
+<div class="app" id="app"><div class="header"><div class="header-top"><div>
+    <h1>El armario</h1><div class="subtitle">Inventario del hogar</div></div></div><div class="tabs">
+    <button class="tab active" onclick="state.view=&#39;inventory&#39;;render()">Inventario</button>
+    <button class="tab " onclick="state.view=&#39;shopping&#39;;render()">Lista de compra</button>
+  </div></div><div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <input class="search-input" type="text" placeholder="Buscar producto..." value="" oninput="state.searchQuery=this.value;render()">
+  </div><div class="cats"><button class="cat-pill active" onclick="state.activeCategory=&#39;all&#39;;render()">
+      <span style="font-size:14px">🏠</span>Todo
+      <span class="cat-count">8</span>
+    </button><button class="cat-pill " onclick="state.activeCategory=&#39;limpieza&#39;;render()">
+      <span style="font-size:14px">🧹</span>Limpieza
+      <span class="cat-count">3</span>
+    </button><button class="cat-pill " onclick="state.activeCategory=&#39;bano&#39;;render()">
+      <span style="font-size:14px">🚿</span>Baño
+      <span class="cat-count">2</span>
+    </button><button class="cat-pill " onclick="state.activeCategory=&#39;alimentacion&#39;;render()">
+      <span style="font-size:14px">🥛</span>Alimentación
+      <span class="cat-count">1</span>
+    </button><button class="cat-pill " onclick="state.activeCategory=&#39;cocina&#39;;render()">
+      <span style="font-size:14px">🍳</span>Cocina
+      <span class="cat-count">2</span>
+    </button><button class="cat-pill " onclick="state.activeCategory=&#39;otros&#39;;render()">
+      <span style="font-size:14px">📦</span>Otros
+      <span class="cat-count">0</span>
+    </button></div><div class="product " onclick="state.formMode=state.products.find(x=&gt;x.id===&#39;1&#39;);render()">
+        <div class="product-icon">🚿</div>
+        <div style="flex:1;min-width:0">
+          <div class="product-name">Papel higiénico</div>
+          <div class="product-min">Mín: 4 rollos</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQty(&#39;1&#39;,-1,event)">−</button>
+          <div class="qty-display ">
+            <span class="qty-num ">6</span>
+            <span class="qty-unit">rollos</span>
+          </div>
+          <button class="qty-btn plus" onclick="updateQty(&#39;1&#39;,1,event)">+</button>
+        </div>
+      </div><div class="product " onclick="state.formMode=state.products.find(x=&gt;x.id===&#39;2&#39;);render()">
+        <div class="product-icon">🚿</div>
+        <div style="flex:1;min-width:0">
+          <div class="product-name">Jabón de manos</div>
+          <div class="product-min">Mín: 1 uds</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQty(&#39;2&#39;,-1,event)">−</button>
+          <div class="qty-display ">
+            <span class="qty-num ">2</span>
+            <span class="qty-unit">uds</span>
+          </div>
+          <button class="qty-btn plus" onclick="updateQty(&#39;2&#39;,1,event)">+</button>
+        </div>
+      </div><div class="product " onclick="state.formMode=state.products.find(x=&gt;x.id===&#39;3&#39;);render()">
+        <div class="product-icon">🧹</div>
+        <div style="flex:1;min-width:0">
+          <div class="product-name">Lejía</div>
+          <div class="product-min">Mín: 1 uds</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQty(&#39;3&#39;,-1,event)">−</button>
+          <div class="qty-display ">
+            <span class="qty-num ">1</span>
+            <span class="qty-unit">uds</span>
+          </div>
+          <button class="qty-btn plus" onclick="updateQty(&#39;3&#39;,1,event)">+</button>
+        </div>
+      </div><div class="product " onclick="state.formMode=state.products.find(x=&gt;x.id===&#39;4&#39;);render()">
+        <div class="product-icon">🧹</div>
+        <div style="flex:1;min-width:0">
+          <div class="product-name">Limpiacristales</div>
+          <div class="product-min">Mín: 1 uds</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQty(&#39;4&#39;,-1,event)">−</button>
+          <div class="qty-display ">
+            <span class="qty-num ">1</span>
+            <span class="qty-unit">uds</span>
+          </div>
+          <button class="qty-btn plus" onclick="updateQty(&#39;4&#39;,1,event)">+</button>
+        </div>
+      </div><div class="product " onclick="state.formMode=state.products.find(x=&gt;x.id===&#39;5&#39;);render()">
+        <div class="product-icon">🥛</div>
+        <div style="flex:1;min-width:0">
+          <div class="product-name">Leche</div>
+          <div class="product-min">Mín: 2 litros</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQty(&#39;5&#39;,-1,event)">−</button>
+          <div class="qty-display ">
+            <span class="qty-num ">3</span>
+            <span class="qty-unit">litros</span>
+          </div>
+          <button class="qty-btn plus" onclick="updateQty(&#39;5&#39;,1,event)">+</button>
+        </div>
+      </div><div class="product " onclick="state.formMode=state.products.find(x=&gt;x.id===&#39;6&#39;);render()">
+        <div class="product-icon">🧹</div>
+        <div style="flex:1;min-width:0">
+          <div class="product-name">Detergente ropa</div>
+          <div class="product-min">Mín: 1 uds</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQty(&#39;6&#39;,-1,event)">−</button>
+          <div class="qty-display ">
+            <span class="qty-num ">1</span>
+            <span class="qty-unit">uds</span>
+          </div>
+          <button class="qty-btn plus" onclick="updateQty(&#39;6&#39;,1,event)">+</button>
+        </div>
+      </div><div class="product " onclick="state.formMode=state.products.find(x=&gt;x.id===&#39;7&#39;);render()">
+        <div class="product-icon">🍳</div>
+        <div style="flex:1;min-width:0">
+          <div class="product-name">Papel de cocina</div>
+          <div class="product-min">Mín: 2 rollos</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQty(&#39;7&#39;,-1,event)">−</button>
+          <div class="qty-display ">
+            <span class="qty-num ">4</span>
+            <span class="qty-unit">rollos</span>
+          </div>
+          <button class="qty-btn plus" onclick="updateQty(&#39;7&#39;,1,event)">+</button>
+        </div>
+      </div><div class="product " onclick="state.formMode=state.products.find(x=&gt;x.id===&#39;8&#39;);render()">
+        <div class="product-icon">🍳</div>
+        <div style="flex:1;min-width:0">
+          <div class="product-name">Bolsas de basura</div>
+          <div class="product-min">Mín: 1 paquetes</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQty(&#39;8&#39;,-1,event)">−</button>
+          <div class="qty-display ">
+            <span class="qty-num ">1</span>
+            <span class="qty-unit">paquetes</span>
+          </div>
+          <button class="qty-btn plus" onclick="updateQty(&#39;8&#39;,1,event)">+</button>
+        </div>
+      </div><div class="add-wrap"><button class="add-btn" onclick="state.formMode=&#39;add&#39;;render()">+</button></div></div>
+
+<script>
+const CATEGORIES = [
+  { id: "limpieza", label: "Limpieza", icon: "🧹" },
+  { id: "bano", label: "Baño", icon: "🚿" },
+  { id: "alimentacion", label: "Alimentación", icon: "🥛" },
+  { id: "cocina", label: "Cocina", icon: "🍳" },
+  { id: "otros", label: "Otros", icon: "📦" }
+];
+
+const DEFAULT_PRODUCTS = [
+  { id: "1", name: "Papel higiénico", category: "bano", qty: 6, min: 4, unit: "rollos" },
+  { id: "2", name: "Jabón de manos", category: "bano", qty: 2, min: 1, unit: "uds" },
+  { id: "3", name: "Lejía", category: "limpieza", qty: 1, min: 1, unit: "uds" },
+  { id: "4", name: "Limpiacristales", category: "limpieza", qty: 1, min: 1, unit: "uds" },
+  { id: "5", name: "Leche", category: "alimentacion", qty: 3, min: 2, unit: "litros" },
+  { id: "6", name: "Detergente ropa", category: "limpieza", qty: 1, min: 1, unit: "uds" },
+  { id: "7", name: "Papel de cocina", category: "cocina", qty: 4, min: 2, unit: "rollos" },
+  { id: "8", name: "Bolsas de basura", category: "cocina", qty: 1, min: 1, unit: "paquetes" }
+];
+
+const STORAGE_KEY = "armario-app-data";
+
+let state = {
+  products: [],
+  view: "inventory",
+  activeCategory: "all",
+  formMode: null, // null | "add" | product object
+  searchQuery: "",
+  toast: null,
+  checked: {}
+};
+
+function loadProducts() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return null;
+}
+
+function saveProducts() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.products)); } catch {}
+}
+
+function showToast(msg) {
+  state.toast = msg;
+  render();
+  setTimeout(() => { state.toast = null; render(); }, 2200);
+}
+
+function updateQty(id, delta, e) {
+  if (e) e.stopPropagation();
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  p.qty = Math.max(0, p.qty + delta);
+  if (delta < 0 && p.qty < p.min) showToast("⚠️ " + p.name + " bajo mínimo");
+  saveProducts();
+  render();
+}
+
+function addProduct(data) {
+  state.products.push({ ...data, id: Date.now().toString() });
+  state.formMode = null;
+  saveProducts();
+  showToast("✓ " + data.name + " añadido");
+}
+
+function updateProduct(data) {
+  const idx = state.products.findIndex(x => x.id === data.id);
+  if (idx >= 0) state.products[idx] = data;
+  state.formMode = null;
+  saveProducts();
+  showToast("✓ " + data.name + " actualizado");
+}
+
+function deleteProduct(id) {
+  const p = state.products.find(x => x.id === id);
+  state.products = state.products.filter(x => x.id !== id);
+  state.formMode = null;
+  saveProducts();
+  if (p) showToast("✓ " + p.name + " eliminado");
+}
+
+function getCatIcon(catId) {
+  const c = CATEGORIES.find(x => x.id === catId);
+  return c ? c.icon : "📦";
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function render() {
+  const app = document.getElementById("app");
+  const lowStock = state.products.filter(p => p.qty < p.min);
+
+  if (state.formMode) {
+    app.innerHTML = renderForm();
+    bindForm();
+    return;
+  }
+
+  let html = "";
+
+  // Toast
+  if (state.toast) html += `<div class="toast">${escHtml(state.toast)}</div>`;
+
+  // Header
+  html += `<div class="header"><div class="header-top"><div>
+    <h1>El armario</h1><div class="subtitle">Inventario del hogar</div></div>`;
+  if (lowStock.length > 0) {
+    html += `<div class="low-badge" onclick="state.view='shopping';render()">${lowStock.length} bajo mínimo</div>`;
+  }
+  html += `</div>`;
+
+  // View tabs
+  html += `<div class="tabs">
+    <button class="tab ${state.view==='inventory'?'active':''}" onclick="state.view='inventory';render()">Inventario</button>
+    <button class="tab ${state.view==='shopping'?'active':''}" onclick="state.view='shopping';render()">Lista de compra</button>
+  </div></div>`;
+
+  if (state.view === "inventory") {
+    html += renderInventory();
+  } else {
+    html += renderShopping(lowStock);
+  }
+
+  app.innerHTML = html;
+}
+
+function renderInventory() {
+  let html = "";
+
+  // Search
+  html += `<div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="search-input" type="text" placeholder="Buscar producto..." value="${escHtml(state.searchQuery)}" oninput="state.searchQuery=this.value;render()">
+  </div>`;
+
+  // Category pills
+  const allCats = [{ id: "all", label: "Todo", icon: "🏠" }, ...CATEGORIES];
+  html += `<div class="cats">`;
+  allCats.forEach(cat => {
+    const count = cat.id === "all" ? state.products.length : state.products.filter(p => p.category === cat.id).length;
+    const active = state.activeCategory === cat.id ? "active" : "";
+    html += `<button class="cat-pill ${active}" onclick="state.activeCategory='${cat.id}';render()">
+      <span style="font-size:14px">${cat.icon}</span>${escHtml(cat.label)}
+      <span class="cat-count">${count}</span>
+    </button>`;
+  });
+  html += `</div>`;
+
+  // Products
+  const filtered = state.products.filter(p => {
+    const catMatch = state.activeCategory === "all" || p.category === state.activeCategory;
+    const searchMatch = !state.searchQuery || p.name.toLowerCase().includes(state.searchQuery.toLowerCase());
+    return catMatch && searchMatch;
+  });
+
+  if (filtered.length === 0) {
+    html += `<div class="empty-state"><div class="icon">📦</div><p>No hay productos en esta categoría</p></div>`;
+  } else {
+    filtered.forEach(p => {
+      const isLow = p.qty < p.min;
+      const isEmpty = p.qty === 0;
+      const cls = isEmpty ? "empty" : isLow ? "low" : "";
+      const qCls = isEmpty ? "empty" : isLow ? "low" : "";
+      html += `<div class="product ${cls}" onclick="state.formMode=state.products.find(x=>x.id==='${p.id}');render()">
+        <div class="product-icon">${getCatIcon(p.category)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="product-name">${escHtml(p.name)}</div>
+          <div class="product-min">Mín: ${p.min} ${escHtml(p.unit)}</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQty('${p.id}',-1,event)">−</button>
+          <div class="qty-display ${qCls}">
+            <span class="qty-num ${qCls}">${p.qty}</span>
+            <span class="qty-unit">${escHtml(p.unit)}</span>
+          </div>
+          <button class="qty-btn plus" onclick="updateQty('${p.id}',1,event)">+</button>
+        </div>
+      </div>`;
+    });
+  }
+
+  html += `<div class="add-wrap"><button class="add-btn" onclick="state.formMode='add';render()">+</button></div>`;
+  return html;
+}
+
+function renderShopping(products) {
+  if (products.length === 0) {
+    return `<div class="empty-state" style="padding-top:48px">
+      <div style="font-size:48px;margin-bottom:12px">🎉</div>
+      <p style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:4px">¡Todo en orden!</p>
+      <p>No hay productos por debajo del mínimo</p>
+    </div>`;
+  }
+
+  const unchecked = products.filter(p => !state.checked[p.id]).length;
+  let html = `<div class="shop-header">
+    <span class="shop-count">${unchecked} productos por comprar</span>
+    <button class="share-btn" onclick="shareList()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16,6 12,2 8,6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      Compartir lista
+    </button>
+  </div>`;
+
+  const grouped = {};
+  products.forEach(p => { if (!grouped[p.category]) grouped[p.category] = []; grouped[p.category].push(p); });
+
+  Object.entries(grouped).forEach(([catId, items]) => {
+    const cat = CATEGORIES.find(c => c.id === catId);
+    html += `<div class="cat-label">${cat ? cat.icon + " " + cat.label : catId}</div>`;
+    items.forEach(p => {
+      const need = p.min - p.qty;
+      const done = state.checked[p.id];
+      html += `<div class="shop-item ${done?'done':''}" onclick="state.checked['${p.id}']=!state.checked['${p.id}'];render()">
+        <div class="check-circle ${done?'checked':''}">
+          ${done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>' : ''}
+        </div>
+        <span class="shop-name ${done?'done':''}">${escHtml(p.name)}</span>
+        <span class="need-badge">${need > 0 ? '+' + need : 'reponer'} ${escHtml(p.unit)}</span>
+      </div>`;
+    });
+  });
+
+  return html;
+}
+
+function shareList() {
+  const lowStock = state.products.filter(p => p.qty < p.min);
+  const text = "🛒 Lista de compra:\n" + lowStock
+    .filter(p => !state.checked[p.id])
+    .map(p => "• " + p.name + " (necesitas " + (p.min - p.qty) + " " + p.unit + ")")
+    .join("\n");
+
+  if (navigator.share) {
+    navigator.share({ text }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text).then(() => alert("Lista copiada al portapapeles")).catch(() => {});
+  }
+}
+
+function renderForm() {
+  const isEdit = state.formMode !== "add";
+  const p = isEdit ? state.formMode : null;
+
+  let html = `<div class="form-header">
+    <h2>${isEdit ? 'Editar producto' : 'Nuevo producto'}</h2>
+    <button class="close-btn" onclick="state.formMode=null;render()">✕</button>
+  </div>`;
+
+  html += `<div class="field"><label>Nombre</label>
+    <input type="text" id="f-name" placeholder="Ej: Lejía Estrella" value="${p ? escHtml(p.name) : ''}">
+  </div>`;
+
+  html += `<div class="field"><label>Categoría</label><div class="cat-options">`;
+  CATEGORIES.forEach(cat => {
+    const active = (p ? p.category : "limpieza") === cat.id ? "active" : "";
+    html += `<button class="cat-opt ${active}" data-cat="${cat.id}">${cat.icon} ${escHtml(cat.label)}</button>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div class="field-row">
+    <div class="field"><label>Cantidad</label><input type="number" id="f-qty" min="0" value="${p ? p.qty : 0}"></div>
+    <div class="field"><label>Mínimo</label><input type="number" id="f-min" min="0" value="${p ? p.min : 1}"></div>
+    <div class="field"><label>Unidad</label><input type="text" id="f-unit" placeholder="uds" value="${p ? escHtml(p.unit) : 'uds'}"></div>
+  </div>`;
+
+  html += `<button class="save-btn" id="save-btn">${isEdit ? 'Guardar cambios' : 'Añadir producto'}</button>`;
+
+  if (isEdit) {
+    html += `<button class="delete-btn" id="del-btn">Eliminar producto</button>`;
+    html += `<div class="delete-confirm" id="del-confirm" style="display:none">
+      <button class="confirm-yes" id="del-yes">Sí, eliminar</button>
+      <button class="confirm-no" id="del-no">Cancelar</button>
+    </div>`;
+  }
+
+  return html;
+}
+
+function bindForm() {
+  const isEdit = state.formMode !== "add";
+  const p = isEdit ? state.formMode : null;
+  let selectedCat = p ? p.category : "limpieza";
+
+  document.querySelectorAll(".cat-opt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedCat = btn.dataset.cat;
+      document.querySelectorAll(".cat-opt").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
+
+  document.getElementById("save-btn").addEventListener("click", () => {
+    const name = document.getElementById("f-name").value.trim();
+    if (!name) { document.getElementById("f-name").focus(); return; }
+    const data = {
+      name,
+      category: selectedCat,
+      qty: parseInt(document.getElementById("f-qty").value) || 0,
+      min: parseInt(document.getElementById("f-min").value) || 0,
+      unit: document.getElementById("f-unit").value.trim() || "uds"
+    };
+    if (isEdit) { data.id = p.id; updateProduct(data); }
+    else { addProduct(data); }
+  });
+
+  if (isEdit) {
+    document.getElementById("del-btn").addEventListener("click", () => {
+      document.getElementById("del-btn").style.display = "none";
+      document.getElementById("del-confirm").style.display = "flex";
+    });
+    document.getElementById("del-yes").addEventListener("click", () => deleteProduct(p.id));
+    document.getElementById("del-no").addEventListener("click", () => {
+      document.getElementById("del-btn").style.display = "block";
+      document.getElementById("del-confirm").style.display = "none";
+    });
+  }
+}
+
+// Init
+state.products = loadProducts() || [...DEFAULT_PRODUCTS];
+render();
+</script>
+
+
+</body></html>
